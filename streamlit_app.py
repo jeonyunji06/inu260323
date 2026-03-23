@@ -1,4 +1,25 @@
 import streamlit as st
+import base64
+from pathlib import Path
+
+# 한글 폰트 설정
+def load_korean_font():
+    font_path = Path("fonts/NotoSansKR-Regular.ttf")
+    with open(font_path, "rb") as f:
+        font_data = base64.b64encode(f.read()).decode()
+    st.markdown(f"""
+        <style>
+        @font-face {{
+            font-family: 'NotoSansKR';
+            src: url(data:application/octet-stream;base64,{font_data});
+        }}
+        * {{
+            font-family: 'NotoSansKR', sans-serif !important;
+        }}
+        </style>
+        """, unsafe_allow_html=True)
+
+load_korean_font()
 
 st.set_page_config(
     page_title="자기소개 페이지",

@@ -1,0 +1,8 @@
+[theme]
+font = "sans serif"
+
+[client]
+showErrorDetails = true
+
+[logger]
+level = "info"

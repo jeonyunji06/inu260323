@@ -1,6 +1,27 @@
 import streamlit as st
 import pandas as pd
 import altair as alt
+import base64
+from pathlib import Path
+
+# 한글 폰트 설정
+def load_korean_font():
+    font_path = Path("fonts/NotoSansKR-Regular.ttf")
+    with open(font_path, "rb") as f:
+        font_data = base64.b64encode(f.read()).decode()
+    st.markdown(f"""
+        <style>
+        @font-face {{
+            font-family: 'NotoSansKR';
+            src: url(data:application/octet-stream;base64,{font_data});
+        }}
+        * {{
+            font-family: 'NotoSansKR', sans-serif !important;
+        }}
+        </style>
+        """, unsafe_allow_html=True)
+
+load_korean_font()
 
 st.title("📊 데이터 시각화 예제")
 
@@ -8,32 +29,48 @@ st.markdown(
     "이 페이지에서는 CSV 업로드 또는 직접 입력으로 데이터를 받아 즉시 차트를 그립니다."
 )
 
+def apply_korean_font_to_chart(chart):
+    """Altair 차트에 한글 폰트 적용"""
+    return chart.configure_axis(
+        labelFont='NotoSansKR',
+        titleFont='NotoSansKR'
+    ).configure_title(
+        font='NotoSansKR'
+    ).configure_legend(
+        labelFont='NotoSansKR',
+        titleFont='NotoSansKR'
+    ).configure_text(
+        font='NotoSansKR'
+    )
+
 def draw_chart(df, x_col, y_col, chart_type):
+    base_chart = None
     if chart_type == "막대차트":
-        return alt.Chart(df).mark_bar().encode(
+        base_chart = alt.Chart(df).mark_bar().encode(
             x=alt.X(x_col, sort=None),
             y=y_col,
             tooltip=[x_col, y_col],
         )
-    if chart_type == "선차트":
-        return alt.Chart(df).mark_line(point=True).encode(
+    elif chart_type == "선차트":
+        base_chart = alt.Chart(df).mark_line(point=True).encode(
             x=x_col,
             y=y_col,
             tooltip=[x_col, y_col],
         )
-    if chart_type == "산점도":
-        return alt.Chart(df).mark_circle(size=100).encode(
+    elif chart_type == "산점도":
+        base_chart = alt.Chart(df).mark_circle(size=100).encode(
             x=x_col,
             y=y_col,
             tooltip=[x_col, y_col],
         )
-    if chart_type == "영역차트":
-        return alt.Chart(df).mark_area(opacity=0.6).encode(
+    elif chart_type == "영역차트":
+        base_chart = alt.Chart(df).mark_area(opacity=0.6).encode(
             x=x_col,
             y=y_col,
             tooltip=[x_col, y_col],
         )
-    return None
+    
+    return apply_korean_font_to_chart(base_chart) if base_chart else None
 
 with st.expander("1) CSV 파일 업로드 (선택)"):
     uploaded_file = st.file_uploader("CSV 파일을 업로드하세요", type=["csv"])
@@ -116,6 +153,7 @@ heatmap = alt.Chart(sample_data).mark_rect().encode(
     color="value:Q",
     tooltip=["x", "y", "value"],
 ).properties(width=700, height=300)
+heatmap = apply_korean_font_to_chart(heatmap)
 st.altair_chart(heatmap, use_container_width=True)
 
 st.write("---")
